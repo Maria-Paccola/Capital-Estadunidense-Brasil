@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Negociação Global</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: url('https://images.unsplash.com/photo-1529070538774-1843cb3265df') no-repeat center/cover;
+  color: white;
+}
+
+.overlay {
+  background: rgba(0,0,0,0.75);
+  min-height: 100vh;
+  padding: 20px;
+  text-align: center;
+}
+
+.card {
+  background: rgba(255,255,255,0.1);
+  padding: 20px;
+  margin: 20px auto;
+  border-radius: 15px;
+  max-width: 700px;
+}
+
+button {
+  display: block;
+  width: 80%;
+  margin: 10px auto;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.role { background: #6c5ce7; color: white; }
+.choice { background: #0984e3; color: white; }
+.next { background: #00b894; color: white; }
+
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<h1>🌍 Negociação Global</h1>
+<p>Você fará parte de uma negociação internacional!</p>
+
+<div class="card" id="game"></div>
+
+<h2 id="status"></h2>
+
+</div>
+
+<script>
+
+let role = "";
+let etapa = 0;
+let economia = 50;
+let empregos = 50;
+let relacoes = 50;
+
+const game = document.getElementById("game");
+const status = document.getElementById("status");
+
+// ESCOLHA DE PAPEL
+function escolherPapel() {
+  game.innerHTML = "<h2>Escolha seu papel:</h2>";
+
+  const papeis = [
+    "Governo Brasileiro",
+    "Governo dos EUA",
+    "Empresário Brasileiro",
+    "Empresa Estrangeira",
+    "Trabalhador"
+  ];
+
+  papeis.forEach(p => {
+    let btn = document.createElement("button");
+    btn.innerText = p;
+    btn.className = "role";
+    btn.onclick = () => {
+      role = p;
+      iniciarJogo();
+    };
+    game.appendChild(btn);
+  });
+}
+
+// INÍCIO
+function iniciarJogo() {
+  etapa = 1;
+  atualizarStatus();
+  rodada1();
+}
+
+// STATUS
+function atualizarStatus() {
+  status.innerText = 
+    "💰 Economia: " + economia +
+    " | 👷 Empregos: " + empregos +
+    " | 🌐 Relações: " + relacoes;
+}
+
+// RODADA 1
+function rodada1() {
+  game.innerHTML = `
+    <h2>📢 Situação:</h2>
+    <p>Os EUA aumentaram tarifas sobre o aço brasileiro.</p>
+    <p>O que você faz como <b>${role}</b>?</p>
+  `;
+
+  criarBotao("Aumentar tarifas contra os EUA", () => {
+    economia += 10;
+    relacoes -= 15;
+    proxima(rodada2);
+  });
+
+  criarBotao("Negociar redução de tarifas", () => {
+    relacoes += 10;
+    economia += 5;
+    proxima(rodada2);
+  });
+
+  criarBotao("Não reagir", () => {
+    empregos -= 10;
+    economia -= 5;
+    proxima(rodada2);
+  });
+}
+
+// RODADA 2
+function rodada2() {
+  atualizarStatus();
+
+  game.innerHTML = `
+    <h2>⚖️ Nova decisão:</h2>
+    <p>Empresas pressionam por menos impostos.</p>
+  `;
+
+  criarBotao("Reduzir impostos para empresas", () => {
+    economia += 5;
+    empregos += 5;
+    proxima(rodada3);
+  });
+
+  criarBotao("Manter impostos", () => {
+    relacoes -= 5;
+    proxima(rodada3);
+  });
+
+  criarBotao("Aumentar impostos", () => {
+    empregos -= 10;
+    economia += 10;
+    proxima(rodada3);
+  });
+}
+
+// RODADA 3
+function rodada3() {
+  atualizarStatus();
+
+  game.innerHTML = `
+    <h2>🌎 Situação final:</h2>
+    <p>Trabalhadores reclamam de desemprego.</p>
+  `;
+
+  criarBotao("Criar políticas de emprego", () => {
+    empregos += 15;
+    economia -= 5;
+    final();
+  });
+
+  criarBotao("Priorizar lucro das empresas", () => {
+    economia += 15;
+    empregos -= 10;
+    final();
+  });
+
+  criarBotao("Buscar acordo internacional", () => {
+    relacoes += 15;
+    economia += 5;
+    final();
+  });
+}
+
+// FINAL
+function final() {
+  atualizarStatus();
+
+  game.innerHTML = "<h2>🏁 Resultado Final</h2>";
+
+  let resultado = "";
+
+  if (economia > 60 && empregos > 60) {
+    resultado = "🌟 Excelente! Você equilibrou economia e sociedade!";
+  } 
+  else if (relacoes > 60) {
+    resultado = "🌍 Boa diplomacia! Relações internacionais fortes!";
+  }
+  else {
+    resultado = "⚠️ Decisões difíceis! Nem todos foram beneficiados.";
+  }
+
+  let p = document.createElement("p");
+  p.innerText = resultado;
+  game.appendChild(p);
+
+  let restart = document.createElement("button");
+  restart.innerText = "Jogar novamente";
+  restart.className = "next";
+  restart.onclick = escolherPapel;
+
+  game.appendChild(restart);
+}
+
+// BOTÃO PADRÃO
+function criarBotao(texto, acao) {
+  let btn = document.createElement("button");
+  btn.innerText = texto;
+  btn.className = "choice";
+  btn.onclick = acao;
+  game.appendChild(btn);
+}
+
+// PRÓXIMA ETAPA
+function proxima(func) {
+  let btn = document.createElement("button");
+  btn.innerText = "Continuar";
+  btn.className = "next";
+  btn.onclick = func;
+  game.appendChild(btn);
+}
+
+// START
+escolherPapel();
+
+</script>
+
+</body>
+</html>
